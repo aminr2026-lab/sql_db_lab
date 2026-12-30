@@ -68,7 +68,7 @@ export function TeachingSqlConsole() {
   const readiness = !settings
     ? "Checking the server-side training connection…"
     : settings.databaseState === "missing"
-      ? "The tab is in fictional demo mode. No SQL Server is connected yet, so execute SQL Queries go to the Tab of MySQL Lab."
+      ? "The tab is in fictional demo mode. No SQL Server is connected yet, so to execute SQL Queries go to the MySQL Lab. tab."
       : settings.databaseState === "partial"
         ? "SQL Server configuration is incomplete. Complete the server-side database settings first."
         : settings.studio.state === "disabled"
