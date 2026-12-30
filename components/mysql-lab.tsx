@@ -50,15 +50,24 @@ export function MySqlLab() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<QueryResult | null>(null);
+  const [host, setHost] = useState("");
+  const [port, setPort] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [database, setDatabase] = useState("");
+  const [useSsl, setUseSsl] = useState(false);
 
   async function runQuery() {
     setLoading(true);
     setError(null);
     try {
+      const connection = host.trim() || port.trim() || username.trim() || password || database.trim() || useSsl
+        ? { host: host.trim(), port: port.trim() || "3306", user: username.trim(), password, database: database.trim(), ssl: useSsl }
+        : undefined;
       const res = await fetch("/api/mysql/execute", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sql }),
+        body: JSON.stringify({ sql, connection }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -77,6 +86,25 @@ export function MySqlLab() {
 
   return (
     <div className="stack-lg">
+      <div className="card">
+        <div className="card-header">
+          <h3 style={{ margin: 0, fontSize: "0.95rem" }}>Connection Settings (optional)</h3>
+          <p style={{ margin: "0.25rem 0 0", fontSize: "0.8rem", opacity: 0.75 }}>
+            Leave blank to use server environment variables.
+          </p>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem", padding: "0.75rem 1rem 1rem" }}>
+          <label className="field"><span>Host</span><input type="text" placeholder="db.example.com" value={host} onChange={(e) => setHost(e.target.value)} /></label>
+          <label className="field"><span>Port</span><input type="number" placeholder="3306" value={port} onChange={(e) => setPort(e.target.value)} /></label>
+          <label className="field"><span>Username</span><input type="text" placeholder="reader" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
+          <label className="field"><span>Password</span><input type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          <label className="field"><span>Database Name</span><input type="text" placeholder="my_database" value={database} onChange={(e) => setDatabase(e.target.value)} /></label>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", alignSelf: "end", paddingBottom: "0.45rem", fontSize: "0.9rem" }}>
+            <input type="checkbox" checked={useSsl} onChange={(e) => setUseSsl(e.target.checked)} />
+            <span>Use SSL</span>
+          </label>
+        </div>
+      </div>
       <div className="card">
         <div className="card-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>

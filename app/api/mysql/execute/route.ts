@@ -34,7 +34,17 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  let body: { sql?: unknown };
+  let body: {
+    sql?: unknown;
+    connection?: {
+      host?: unknown;
+      port?: unknown;
+      user?: unknown;
+      password?: unknown;
+      database?: unknown;
+      ssl?: unknown;
+    };
+  };
   try {
     body = await request.json();
   } catch {
@@ -46,11 +56,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a SQL query to run." }, { status: 400 });
   }
 
-  const host = process.env.MYSQL_HOST || "mysql";
-  const port = Number(process.env.MYSQL_PORT || "3306");
-  const user = process.env.MYSQL_USER || "vpnadmin";
-  const password = process.env.MYSQL_PASSWORD || "vpnpass";
-  const database = process.env.MYSQL_DATABASE || "vpndb";
+  const c = body.connection && typeof body.connection === "object" ? body.connection : {};
+  const host = (typeof c.host === "string" && c.host.trim()) || process.env.MYSQL_HOST || "mysql";
+  const port = Number((typeof c.port === "string" || typeof c.port === "number") && String(c.port).trim() ? c.port : process.env.MYSQL_PORT || "3306");
+  const user = (typeof c.user === "string" && c.user.trim()) || process.env.MYSQL_USER || "vpnadmin";
+  const password = (typeof c.password === "string" && c.password.length > 0) ? c.password : (process.env.MYSQL_PASSWORD || "vpnpass");
+  const database = (typeof c.database === "string" && c.database.trim()) || process.env.MYSQL_DATABASE || "vpndb";
+  const useSsl = Boolean(c.ssl);
 
   const startedAt = Date.now();
   let connection: mysql.Connection | null = null;
@@ -64,6 +76,7 @@ export async function POST(request: Request) {
       multipleStatements: false,
       connectTimeout: 10000,
       allowPublicKeyRetrieval: true,
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
 
     const [result, fields] = await connection.query(sql);
