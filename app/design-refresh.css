@@ -1,0 +1,229 @@
+/* =====================================================================
+   StaffSQL design refresh (v1.5.0)
+   Loaded after globals.css. Safe to remove: delete this file and its
+   import in app/layout.tsx to return to the previous look.
+   Goals: readable type sizes, WCAG-friendly contrast, complete dark mode,
+   consistent radius/elevation/focus, touch-friendly controls.
+   ===================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+:root{
+  --paper:#f6f6f3;--ink:#1b1f27;--muted:#5b6370;--muted-2:#697180;
+  --line:#e3e4e0;--line-strong:#cfd3da;
+  --blue:#2f55e4;--blue-btn:#2f55e4;--blue-hover:#2443c4;--blue-soft:#eaefff;
+  --radius:10px;--radius-sm:7px;
+  --shadow-sm:0 1px 2px rgba(23,28,40,.06),0 1px 1px rgba(23,28,40,.04);
+  --shadow-md:0 8px 24px rgba(23,28,40,.09);
+  --ring:0 0 0 3px rgba(47,85,228,.24);
+  --topbar-bg:rgba(246,246,243,.84);
+}
+:root[data-theme="dark"]{
+  --blue:#6c8bff;--blue-btn:#4a69ee;--blue-hover:#6382ff;--blue-soft:#26345f;
+  --line-strong:#434c5c;--muted-2:#9aa3b2;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.45);--shadow-md:0 10px 28px rgba(0,0,0,.45);
+  --ring:0 0 0 3px rgba(108,139,255,.38);--topbar-bg:rgba(20,23,29,.84);
+}
+
+/* ---------- 2. Base ---------- */
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;line-height:1.5}
+::selection{background:rgba(47,85,228,.22)}
+:root[data-theme="dark"] ::selection{background:rgba(108,139,255,.4)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input:focus-visible,select:focus-visible{outline-offset:0}
+button:disabled,.button:disabled{opacity:.55;cursor:not-allowed}
+.main-area>*:not(.topbar):not(.modal-backdrop):not(.toast){max-width:1280px;margin-left:auto;margin-right:auto}
+
+/* ---------- 3. Typography: lift the tiny sizes ---------- */
+h1{font-size:30px;letter-spacing:-.04em}
+.page-subtitle{font-size:13.5px;color:var(--muted);line-height:1.55}
+.breadcrumbs{font-size:12px;color:var(--muted-2)}
+.breadcrumbs strong{color:var(--ink)}
+.nav-link{font-size:13px;color:var(--muted)}
+.nav-label,.mini-label,.metric-top,.employee-table th,.field label,.sql-count,.code-meta,.access-tag,.sql-result-tag,.sql-rail-title,.topbar-date,.eyebrow{font-size:10.5px;color:var(--muted-2)}
+.source-tag{font-size:9.5px}
+.button{font-size:12.5px;min-height:34px;padding:8px 13px}
+.topbar-action,.metric-foot,.dept-name,.dept-number,.table-footer,.notice,.mode-option,.sql-guide p,.sql-guide h3,.sql-note,.sql-result p,.sql-detail-head p,.access-card p,.access-card h3,.connection-body>p:first-child,.security-caption,.login-footer,.native-backup-description,.native-backup-help,.native-backup-reason,.settings-help{font-size:12px;line-height:1.6}
+.employee-table td{font-size:12.5px;padding:12px 15px}
+.employee-primary strong{font-size:12.5px}
+.employee-primary span{font-size:11px}
+.status-pill{font-size:11px;padding:4px 9px}
+.search-input,.filter-select{font-size:12.5px;height:36px}
+.field input,.field select,.settings-input,.studio-search input{font-size:13px}
+.field input,.field select{height:40px}
+.metric-value{font-size:29px}
+.sql-result strong,.panel-title h2,.employees-title h2,.access-panel-head h2{font-size:13px}
+.code-block{font-size:12.5px;line-height:1.7}
+.env-block{font-size:12px}
+.modal-head p{font-size:12.5px}.modal-error,.login-error{font-size:12px}
+.login-description{font-size:13.5px}
+.login-form input{font-size:14px;height:42px}
+.login-footer,.login-demo-note{font-size:11.5px}
+.exercise-item strong{font-size:12.5px}.exercise-item small,.exercise-detail p,.exercise-hint{font-size:12px}.exercise-footnote{font-size:11px!important}.exercise-level{font-size:11.5px}
+.native-backup-readiness strong{font-size:11.5px}
+
+/* ---------- 4. Surfaces, radius, elevation ---------- */
+.panel,.metric-card,.sql-detail,.sql-rail,.sql-result,.access-card,.employees-panel{border-radius:var(--radius)}
+.panel,.metric-card,.sql-detail,.sql-rail,.sql-result{box-shadow:var(--shadow-sm)}
+.modal{border-radius:14px}.login-card{border-radius:14px;padding:34px 36px 26px}
+.button,.search-input,.filter-select,.field input,.field select,.settings-input,.login-form input,.studio-search input{border-radius:var(--radius-sm)}
+.sql-result,.metric-card,.access-card{transition:border-color .15s,box-shadow .15s,transform .15s}
+.sql-result:hover,.access-card:hover{box-shadow:var(--shadow-md);border-color:var(--line-strong)}
+.metric-card:hover{box-shadow:var(--shadow-md)}
+.search-input:focus,.filter-select:focus,.field input:focus,.field select:focus,.login-form input:focus,.studio-search input:focus,.settings-input:focus{border-color:var(--blue);box-shadow:var(--ring)}
+.button{border-color:var(--line-strong)}
+.button:hover{border-color:var(--muted-2)}
+.button-primary,.button-primary:hover{color:#fff}
+.button-primary{background:var(--blue-btn);border-color:var(--blue-btn);box-shadow:0 1px 2px rgba(47,85,228,.3)}
+.button-primary:hover{background:var(--blue-hover);border-color:var(--blue-hover)}
+.page-chip.current{background:var(--blue-btn);border-color:var(--blue-btn)}
+.icon-button{min-width:32px;min-height:32px}
+.row-action{width:32px;height:32px}
+.toast{border-radius:var(--radius-sm);box-shadow:var(--shadow-md)}
+
+/* ---------- 5. Navigation and top bar ---------- */
+.topbar{position:sticky;top:0;z-index:3;margin:0 -40px 28px;padding:0 40px;background:var(--topbar-bg);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.nav-link{border-radius:var(--radius-sm);transition:background .15s,color .15s}
+.nav-link.active{box-shadow:inset 3px 0 0 var(--blue);color:var(--blue)}
+.nav-link:hover{color:var(--ink)}
+.nav-count{color:var(--muted-2)}
+.brand-word small{color:var(--muted-2)}
+.sidebar{box-shadow:1px 0 0 var(--line)}
+.workspace-switcher,.sidebar-tip{border-radius:var(--radius)}
+.connection-dot{box-shadow:0 0 0 3px rgba(185,119,21,.18)}
+
+/* ---------- 6. Data table ---------- */
+.employee-table th{padding:11px 15px}
+.employee-table tbody tr{transition:background .12s}
+.employee-table tbody tr:hover{background:var(--blue-soft)}
+.status-active{color:#1f7a55}.status-leave{color:#8f5d0f}.status-inactive{color:#5d6470}
+.empty-note,.loading-note{font-size:13px;color:var(--muted)}
+.table-scroll{scrollbar-width:thin}
+
+/* ---------- 7. Login and standalone pages ---------- */
+.login-screen{background:radial-gradient(ellipse at 88% 8%,rgba(47,85,228,.12) 0%,transparent 38%),radial-gradient(ellipse at 6% 96%,rgba(39,147,106,.08) 0%,transparent 36%),var(--paper)}
+.login-card{box-shadow:var(--shadow-md)}
+.login-card h1{font-size:28px}
+.login-submit{height:44px}
+
+/* ---------- 8. Motion (respects reduced-motion) ---------- */
+@keyframes sq-page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sq-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .main-area>*:not(.topbar):not(.modal-backdrop):not(.toast){animation:sq-page-in .28s ease-out both}
+  .loading-note::before{content:"";display:inline-block;width:13px;height:13px;margin-right:9px;border:2px solid var(--line-strong);border-top-color:var(--blue);border-radius:50%;vertical-align:-2px;animation:sq-spin .8s linear infinite}
+  .sql-result:hover,.metric-card:hover{transform:translateY(-1px)}
+}
+
+/* ---------- 9. Dark mode: surfaces that were hard-coded light ---------- */
+:root[data-theme="dark"] .sql-rail,
+:root[data-theme="dark"] .sql-result,
+:root[data-theme="dark"] .sql-detail,
+:root[data-theme="dark"] .studio-search input,
+:root[data-theme="dark"] .page-chip,
+:root[data-theme="dark"] .sidebar-toggle{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .notice{background:#1f2a45;border-color:#33456f;color:#c3d0f2}
+:root[data-theme="dark"] .notice strong{color:#e1e8fb}
+:root[data-theme="dark"] .notice a{color:var(--blue)}
+:root[data-theme="dark"] .login-alert{background:#3a2f1a;border-color:#5b4723;color:#ecd2a0}
+:root[data-theme="dark"] .security-caption,
+:root[data-theme="dark"] .source-tag,
+:root[data-theme="dark"] .access-card p code,
+:root[data-theme="dark"] .sql-guide code,
+:root[data-theme="dark"] .connection-body code,
+:root[data-theme="dark"] .login-alert code{background:#262c37;color:#c9d0db}
+:root[data-theme="dark"] .sql-guide{background:#1f2640;border-color:#303c63}
+:root[data-theme="dark"] .sql-guide p,:root[data-theme="dark"] .sql-note,:root[data-theme="dark"] .connection-body>p:first-child{color:#b6bfce}
+:root[data-theme="dark"] .access-card.active{background:#222c4c;border-color:#4d63b8}
+:root[data-theme="dark"] .access-card h3,:root[data-theme="dark"] .access-card p{color:var(--ink)}
+:root[data-theme="dark"] .access-card p{color:var(--muted)}
+:root[data-theme="dark"] .access-icon,:root[data-theme="dark"] .tip-number{background:#2b3240;color:#c4ccd8}
+:root[data-theme="dark"] .profile-avatar{background:#2b3358;color:#b9c3ff}
+:root[data-theme="dark"] .dept-track{background:#2b3240}
+:root[data-theme="dark"] .status-inactive{background:#2b3240;color:#b0b8c5}
+:root[data-theme="dark"] .status-active{color:#6fd1a4}
+:root[data-theme="dark"] .status-leave{color:#e3b866}
+:root[data-theme="dark"] .nav-link:hover,
+:root[data-theme="dark"] .icon-button:hover,
+:root[data-theme="dark"] .sidebar-toggle:hover,
+:root[data-theme="dark"] .button:hover{background:#262d39}
+:root[data-theme="dark"] .nav-link.active{background:var(--blue-soft);color:#b9c7ff}
+:root[data-theme="dark"] .button-primary:hover{background:var(--blue-hover)}
+:root[data-theme="dark"] .button-danger{border-color:#5b3438;color:#f0a6a3}
+:root[data-theme="dark"] .error-banner{background:var(--red-soft);border-color:#6a3b3f;color:#f3b4b1}
+:root[data-theme="dark"] .login-screen{background:radial-gradient(ellipse at 88% 8%,rgba(108,139,255,.16) 0%,transparent 38%),var(--paper)}
+:root[data-theme="dark"] .employee-primary strong,
+:root[data-theme="dark"] .sql-result strong,
+:root[data-theme="dark"] .sql-detail-head h2,
+:root[data-theme="dark"] .sql-note strong,
+:root[data-theme="dark"] .empty-note strong,
+:root[data-theme="dark"] .topbar-action,
+:root[data-theme="dark"] .login-side-note strong{color:var(--ink)}
+:root[data-theme="dark"] .employee-table tbody tr:hover{background:#232b3d}
+:root[data-theme="dark"] .exercise-item:hover{background:#232933}
+:root[data-theme="dark"] .exercise-requires{color:#ecd2a0}
+:root[data-theme="dark"] .exercise-hint{color:#dfe6fb}
+:root[data-theme="dark"] .exercise-item.active{background:var(--blue-soft)}
+
+/* ---------- 10. Responsive and touch ---------- */
+@media(max-width:900px){.login-side-note{display:none}}
+@media(max-width:620px){
+  .topbar{margin:0 -13px 20px;padding:0 13px}
+  input,select,textarea{font-size:16px!important} /* prevents iOS zoom-on-focus */
+  .login-card{padding:26px 22px 20px}
+  h1{font-size:26px}
+  .button{min-height:40px}
+}
+@media(pointer:coarse){.nav-link{height:44px}.icon-button,.row-action{min-width:40px;min-height:40px}}
+
+/* ---------- 11. Print: content only ---------- */
+@media print{
+  .sidebar,.sidebar-backdrop,.topbar,.toast,.skip-link{display:none!important}
+  .main-area{margin-left:0!important;padding:0!important}
+  .panel,.metric-card{box-shadow:none!important;break-inside:avoid}
+  body,.app-frame{background:#fff!important;color:#000!important}
+}
+
+/* ---------- 12. SQL learning improvements ---------- */
+.learning-path,.demo-query-lab{margin-top:18px}
+.learning-intro,.demo-lab-intro{margin:0 20px 16px;color:var(--muted);font-size:12px;line-height:1.6}
+.learning-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0 20px 20px}
+.learning-step{display:flex;align-items:flex-start;gap:10px;min-height:112px;padding:14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);transition:border-color .15s,background .15s}
+.learning-step:hover{border-color:var(--line-strong)}
+.learning-step.is-done{background:var(--blue-soft);border-color:var(--blue)}
+.learning-step-check{display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--muted-2);cursor:pointer}
+.learning-step.is-done .learning-step-check{color:var(--blue)}
+.learning-step-copy{min-width:0;flex:1}.learning-step-copy h3{margin:3px 0 4px;font-size:13px;color:var(--ink)}.learning-step-copy p{margin:0;color:var(--muted);font-size:11.5px;line-height:1.5}
+.learning-step-link{display:grid;place-items:center;color:var(--muted-2);padding:2px}.learning-step-link:hover{color:var(--blue)}
+.demo-query-lab{overflow:hidden}.demo-lab-grid{display:grid;grid-template-columns:270px minmax(0,1fr);border-top:1px solid var(--line)}
+.demo-query-list{padding:12px;border-right:1px solid var(--line);display:grid;gap:8px;align-content:start}.demo-query-option{display:flex;gap:9px;text-align:left;padding:11px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);cursor:pointer}.demo-query-option:hover,.demo-query-option.active{border-color:var(--blue);background:var(--blue-soft)}.demo-query-option svg{flex:0 0 auto;margin-top:2px;color:var(--blue)}.demo-query-option span{display:grid;gap:3px}.demo-query-option strong{font-size:12px}.demo-query-option small{font-size:11px;line-height:1.45;color:var(--muted)}
+.demo-query-detail{padding:16px;min-width:0}.demo-query-detail .code-block{margin:0 0 14px}.demo-result-heading{font-size:10.5px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
+.answer-check{margin-top:16px;padding:14px;border:1px dashed var(--line-strong);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--surface) 75%,var(--blue-soft))}.answer-check-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.answer-check-heading h4{margin:3px 0 0;font-size:13px}.answer-check-badge{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}.answer-check-help{margin:8px 0 9px;color:var(--muted);font-size:11.5px;line-height:1.55}.answer-check-editor{display:block;width:100%;min-height:112px;resize:vertical;padding:10px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}.answer-check-editor:focus{border-color:var(--blue);box-shadow:var(--ring);outline:0}.answer-check-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.answer-check-feedback{display:flex;gap:9px;margin-top:11px;padding:10px;border:1px solid #d8b26c;border-radius:var(--radius-sm);background:#fff8e7;color:#6d531b;font-size:11.5px;line-height:1.5}.answer-check-feedback.success{border-color:#8ac7a8;background:#edf9f1;color:#226443}.answer-check-feedback-icon{flex:0 0 auto}.answer-check-feedback strong{font-size:12px}.answer-check-feedback small{font-size:10.5px}
+:root[data-theme="dark"] .answer-check{background:#1d2537}:root[data-theme="dark"] .answer-check-feedback{background:#3a2f1a;color:#ecd2a0}:root[data-theme="dark"] .answer-check-feedback.success{background:#1c3a2b;color:#a8e1bd}
+@media(max-width:900px){.learning-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-lab-grid{grid-template-columns:1fr}.demo-query-list{border-right:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.learning-steps{grid-template-columns:1fr}.demo-query-list{grid-template-columns:1fr}.answer-check-heading{display:block}.answer-check-badge{margin-top:7px}}
+
+/* ---------- 13. Arabic language and RTL layout ---------- */
+html[data-language="ar"] body{font-family:'Noto Sans Arabic','DM Sans',Arial,sans-serif}
+html[data-language="ar"] .code-block,html[data-language="ar"] code,html[data-language="ar"] .env-block,html[data-language="ar"] .teaching-sql-editor,html[data-language="ar"] .answer-check-editor{font-family:'DM Mono',monospace;direction:ltr;text-align:left}
+.sidebar-icon-actions{display:flex;justify-content:flex-end;gap:4px;margin:-2px 5px 8px}.sidebar-icon-actions .language-toggle{display:flex;align-items:center;gap:3px;padding:0 5px;height:25px;font:9px 'DM Mono',monospace}.sidebar-icon-actions .language-toggle span{font-size:9px}.app-frame.sidebar-collapsed .sidebar-icon-actions{justify-content:center;margin:0 0 8px}.app-frame.sidebar-collapsed .sidebar-icon-actions .language-toggle span{display:none}
+[dir="rtl"] .sidebar{inset:0 0 0 auto;border-right:0;border-left:1px solid var(--line)}
+[dir="rtl"] .main-area{margin-left:0;margin-right:252px}
+[dir="rtl"] .app-frame.sidebar-collapsed .main-area{margin-left:0;margin-right:72px}
+[dir="rtl"] .app-frame.sidebar-expanded .main-area{margin-left:0;margin-right:252px}
+[dir="rtl"] .sidebar-toggle{margin-left:auto;margin-right:0}
+[dir="rtl"] .nav-count{margin-left:0;margin-right:auto}
+[dir="rtl"] .sql-detail-head,[dir="rtl"] .panel-header,[dir="rtl"] .employees-head{ text-align:right}
+[dir="rtl"] .studio-search svg{left:auto;right:10px}
+[dir="rtl"] .studio-search input{padding-left:9px;padding-right:30px}
+[dir="rtl"] .search-wrap>svg{left:auto;right:9px}
+[dir="rtl"] .search-input{padding-left:8px;padding-right:28px}
+[dir="rtl"] .learning-step,[dir="rtl"] .demo-query-option,[dir="rtl"] .answer-check-feedback{direction:rtl}
+[dir="rtl"] .learning-step-link{transform:rotate(180deg)}
+[dir="rtl"] .demo-query-list{border-right:0;border-left:1px solid var(--line)}
+[dir="rtl"] .answer-check-heading,[dir="rtl"] .answer-check-actions{direction:rtl}
+[dir="rtl"] .answer-check-feedback-icon{transform:scaleX(-1)}
+[dir="rtl"] .exercise-list{text-align:right}
+.language-toggle{min-width:42px}
+@media(max-width:680px){[dir="rtl"] .app-frame.sidebar-collapsed .main-area{margin-left:0;margin-right:56px}[dir="rtl"] .app-frame.sidebar-expanded .main-area{margin-left:0;margin-right:56px}[dir="rtl"] .app-frame.sidebar-expanded .sidebar-backdrop{inset:0 56px 0 0}[dir="rtl"] .demo-query-list{border-left:0;border-bottom:1px solid var(--line)}}

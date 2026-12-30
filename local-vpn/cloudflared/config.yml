@@ -1,0 +1,15 @@
+tunnel: ${TUNNEL_NAME}
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  # Route your custom domain to Nginx
+  # Replace "example.com" with your actual domain registered in Cloudflare
+  - hostname: "*.example.com"
+    service: http://nginx:80
+  - hostname: "example.com"
+    service: http://nginx:80
+  # Dashboard accessible externally (optional — comment out for private)
+  - hostname: "dashboard.example.com"
+    service: http://dashboard:3000
+  # Catch-all required by cloudflared
+  - service: http_status:404

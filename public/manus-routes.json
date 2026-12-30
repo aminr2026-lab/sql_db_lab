@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"Employee management"},{"path":"/login","title":"Private workspace sign-in"},{"path":"/sql","title":"SQL Studio"},{"path":"/users","title":"User management"},{"path":"/audit","title":"Audit log"},{"path":"/settings","title":"Settings and database status"}]}

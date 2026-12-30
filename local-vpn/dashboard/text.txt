@@ -1,0 +1,137 @@
+Local VPN — Website & Database Hosting with External Access
+Build a self-hosted VPN stack on Windows using Docker. Clients connect via WireGuard VPN and can reach any website or database hosted on the local machine. Cloudflare Tunnel exposes selected services to the internet with permanent HTTPS links — no port forwarding, no public IP required.
+
+Architecture
+Internet
+   │  HTTPS (Cloudflare Tunnel)
+   ▼
+Cloudflare Edge ──────────────────────────┐
+                                          │ tunnels back
+                              ┌───────────┴──────────┐
+                              │  LOCAL MACHINE        │
+  VPN Client (Phone/PC)  ─── │  WireGuard (51820)    │
+  (Connects via WireGuard)    │  Nginx (80/443)       │
+                              │  PostgreSQL (5432)    │
+                              │  MySQL (3306)         │
+                              │  Dashboard UI (3000)  │
+                              └──────────────────────┘
+Key choices:
+
+WireGuard (via wg-easy Docker image) — simple, fast, has a built-in web UI for managing peer configs and QR codes
+Nginx — reverse proxy so VPN clients can reach hosted sites by domain name
+PostgreSQL + MySQL — available inside the VPN tunnel
+Cloudflare Tunnel (cloudflared) — free, permanent HTTPS external links without opening firewall ports
+Dashboard — custom Node.js/HTML admin panel showing peer status, hosted sites, and external links
+Proposed File Structure
+LOCAL_VPN/
+├── docker-compose.yml          # All services
+├── .env                        # Secrets & config
+├── wireguard/                  # wg-easy config (auto-generated)
+├── nginx/
+│   ├── nginx.conf
+│   └── sites/                  # Per-site config files
+├── dashboard/
+│   ├── index.html              # Admin UI
+│   ├── server.js               # Express API
+│   └── package.json
+├── cloudflared/
+│   └── config.yml              # Tunnel routing rules
+├── data/
+│   ├── postgres/               # PG data volume
+│   └── mysql/                  # MySQL data volume
+├── setup.ps1                   # One-click Windows setup script
+└── README.md                   # Full instructions
+Proposed Changes
+Core Services — Docker Compose
+[NEW] 
+docker-compose.yml
+Defines 6 containers:
+
+wg-easy — WireGuard server + web UI (port 51820/UDP + 51821 web)
+nginx — reverse proxy for VPN-hosted sites
+postgres — PostgreSQL 16
+mysql — MySQL 8
+cloudflared — Cloudflare Tunnel agent
+dashboard — custom admin panel (port 3000)
+[NEW] 
+.env
+Environment variables: WireGuard password, DB credentials, Cloudflare token placeholder.
+
+Nginx Config
+[NEW] 
+nginx/nginx.conf
+Main nginx config with include for site configs + default catch-all.
+
+Dashboard
+[NEW] 
+dashboard/server.js
+Express.js API that reads Docker container status, lists WireGuard peers, and serves the frontend.
+
+[NEW] 
+dashboard/index.html
+Beautiful single-page admin UI showing:
+
+WireGuard peer list with QR code links
+Running services status
+Hosted website list + Cloudflare external URLs
+DB connection strings
+[NEW] 
+dashboard/package.json
+Cloudflare Tunnel Config
+[NEW] 
+cloudflared/config.yml
+Routes public hostnames to local Nginx for website traffic.
+
+IMPORTANT
+
+Cloudflare Tunnel requires a free Cloudflare account and a domain name (can be free via Cloudflare). After running setup.ps1, you'll be prompted to authenticate and get a tunnel token — this takes ~2 minutes.
+
+Setup Script
+[NEW] 
+setup.ps1
+PowerShell one-click setup:
+
+Checks Docker is running
+Creates .env with random secure passwords
+Pulls all Docker images
+Starts the stack
+Prints peer connection info and dashboard URL
+[NEW] 
+README.md
+Verification Plan
+Automated / Script Tests
+setup.ps1 checks Docker availability and exits with error if not running
+Dashboard /api/status endpoint returns container health JSON
+Manual Verification Steps
+Start the stack
+
+powershell
+cd C:\Users\AM\Desktop\LOCAL_VPN
+.\setup.ps1
+Open Dashboard — navigate to http://localhost:3000 in browser. Should show all services as running.
+
+Test WireGuard — open http://localhost:51821 → WireGuard web UI with peer management. Create a new peer, scan QR code on phone → connect → verify phone can ping 10.8.0.1.
+
+Test database access — from any VPN-connected client, connect to PostgreSQL at 10.8.0.1:5432 and MySQL at 10.8.0.1:3306 using credentials shown in dashboard.
+
+Test external link — run cloudflared tunnel login (shown in README), then docker compose restart cloudflared → external HTTPS link appears in dashboard.
+
+
+
+ cd 'C:\Users\AM\Desktop\LOCAL_VPN' 
+ powershell -ExecutionPolicy Bypass -File "C:\Users\AM\Desktop\LOCAL_VPN\setup.ps1"
+  npm i --save-dev @types/w3c-web-serial  
+  Set-ExecutionPolicy -Scope Process Bypass -Force; .\setup.ps1
+  docker-compose --version 2>&1; npx --version 2>&1; node --version 2>&1
+  docker --version; docker-compose --version; wsl --status 2>&1; where wireguard 2>&1
+   cd 'c:\Users\AM\Desktop\auto-exchange'
+   del scripts\migrate-admin-role.mjs   
+ npm run dev 
+ git clone https://github.com/gnea/grbl-Mega.git
+  npm config set registry https://registry.npmjs.org/ ; npm config set strict-ssl true
+
+  powershell -ExecutionPolicy Bypass -File "C:\Users\AM\Desktop\LOCAL_VPN\setup.ps1"
+  npx tsc --noEmit -p tsconfig.app.json 
+  npm install three @react-three/fiber @react-three/drei lucide-react
+   npm config set registry https://registry.npmjs.org/ ; npm config set strict-ssl true
+   

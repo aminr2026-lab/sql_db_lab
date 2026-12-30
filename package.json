@@ -1,0 +1,31 @@
+{
+  "name": "staffsql",
+  "version": "1.6.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.9"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "provision:user": "node scripts/create-app-user.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "mssql": "^11.0.1",
+    "mysql2": "^3.14.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/mssql": "^9.1.7",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.14",
+    "@types/react-dom": "^19.0.6",
+    "typescript": "^5.8.3"
+  }
+}
