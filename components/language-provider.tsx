@@ -41,7 +41,7 @@ const translations = {
     quickCheck: "OPTIONAL QUICK CHECK", tryReadonly: "Try the read-only query", browserShape: "Browser shape check", checkHelp: "Paste your SELECT below. StaffSQL checks the main clauses and blocks write/DDL keywords; it does not execute the query or claim to verify live results.",
     checkQueryShape: "Check query shape", goodQueryShape: "Good query shape", keepRefining: "Keep refining", addQuery: "Add a query first", readonlyRequired: "Read-only query required",
     structuralHint: "This is a structural hint, not a live SQL Server result check.", lookFor: "Look for:", onePossible: "ONE POSSIBLE SOLUTION · T-SQL",
-    demoMode: "The app is in fictional demo mode. No SQL Server is connected, so this editor cannot execute SQL yet.",
+    demoMode: "The tab is in fictional demo mode. No SQL Server is connected yet, so execute SQL Queries go to the Tab of MySQL Lab.",
     optionalPractice: "Needs the optional practice schema.", downloadPractice: "Download practice-schema.sql",
   },
   ar: {

@@ -6,17 +6,17 @@ import { Database, Play, RotateCcw } from "lucide-react";
 const SAMPLE_QUERIES = [
   {
     label: "All Employees + Department",
-    sql: `SELECT e.EmployeeId, e.FirstName, e.LastName, d.Name AS Department, e.JobTitle, e.Salary, e.Status
+    sql: `SELECT e.EmployeeId, e.FirstName, e.LastName, e.JobTitle, e.Salary, e.Status
 FROM Employee e
 JOIN Department d ON e.DepartmentId = d.DepartmentId
 ORDER BY e.Salary DESC;`,
   },
   {
     label: "Department Headcount & Avg Salary",
-    sql: `SELECT d.Name AS Department, d.Location, COUNT(e.EmployeeId) AS Headcount, ROUND(AVG(e.Salary), 2) AS AvgSalary
+    sql: `SELECT COUNT(e.EmployeeId) AS Headcount, ROUND(AVG(e.Salary), 2) AS AvgSalary
 FROM Department d
 LEFT JOIN Employee e ON d.DepartmentId = e.DepartmentId
-GROUP BY d.DepartmentId, d.Name, d.Location
+GROUP BY d.DepartmentId
 ORDER BY AvgSalary DESC;`,
   },
   {
@@ -112,7 +112,7 @@ export function MySqlLab() {
             <div>
               <h2 style={{ margin: 0, fontSize: "1.05rem" }}>MySQL Query Lab</h2>
               <p style={{ margin: 0, fontSize: "0.85rem", opacity: 0.75 }}>
-                Run live SQL queries against the Docker MySQL 8.0 container (<code>vpndb</code>)
+                Run live SQL queries against the Docker MySQL 8.0 container (<code>vpndb</code>). Note: This website uses MySQL, so replace <code>TOP</code> with <code>LIMIT</code>.
               </p>
             </div>
           </div>

@@ -7,7 +7,7 @@ type StudioState = "disabled" | "incomplete" | "ready";
 type ResultSet = { columns: string[]; rowCount: number; truncated: boolean; rows: Array<Record<string, unknown>> };
 type SettingsStatus = { databaseState: "missing" | "partial" | "ready"; studio: { state: StudioState; missingKeys?: string[] } };
 
-const sampleBatch = "SELECT TOP (10) EmployeeID, FirstName, LastName, Email, JobTitle, Salary\nFROM dbo.Employee\nORDER BY EmployeeID;";
+const sampleBatch = "SELECT TOP (10) EmployeeID, FirstName, LastName, Email, JobTitle, Salary\nFROM Employee\nORDER BY EmployeeID;";
 
 function displayValue(value: unknown): string {
   if (value === null) return "NULL";
@@ -68,7 +68,7 @@ export function TeachingSqlConsole() {
   const readiness = !settings
     ? "Checking the server-side training connection…"
     : settings.databaseState === "missing"
-      ? "The app is in fictional demo mode. No SQL Server is connected, so this editor cannot execute SQL yet."
+      ? "The tab is in fictional demo mode. No SQL Server is connected yet, so execute SQL Queries go to the Tab of MySQL Lab."
       : settings.databaseState === "partial"
         ? "SQL Server configuration is incomplete. Complete the server-side database settings first."
         : settings.studio.state === "disabled"
