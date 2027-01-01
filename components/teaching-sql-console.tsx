@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Play, RefreshCw, TerminalSquare } from "lucide-react";
+import { AlertTriangle, Database, Play, RefreshCw, TerminalSquare } from "lucide-react";
 
 type StudioState = "disabled" | "incomplete" | "ready";
 type ResultSet = { columns: string[]; rowCount: number; truncated: boolean; rows: Array<Record<string, unknown>> };
 type SettingsStatus = { databaseState: "missing" | "partial" | "ready"; studio: { state: StudioState; missingKeys?: string[] } };
 
-const sampleBatch = "SELECT TOP (10) EmployeeID, FirstName, LastName, Email, JobTitle, Salary\nFROM Employee\nORDER BY EmployeeID;";
+const sampleBatch = "SELECT EmployeeID, FirstName, LastName, Email, JobTitle, Salary\nFROM Employee\nORDER BY EmployeeID\nLIMIT 10;";
+const sampleMysqlBatch = "SHOW TABLES;";
 
 function displayValue(value: unknown): string {
   if (value === null) return "NULL";
@@ -18,7 +19,8 @@ function displayValue(value: unknown): string {
 
 export function TeachingSqlConsole() {
   const [settings, setSettings] = useState<SettingsStatus | null>(null);
-  const [query, setQuery] = useState(sampleBatch);
+  const [dbMode, setDbMode] = useState<"demo" | "mysql">("mysql");
+  const [query, setQuery] = useState(sampleMysqlBatch);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [resultSets, setResultSets] = useState<ResultSet[]>([]);
@@ -37,7 +39,20 @@ export function TeachingSqlConsole() {
 
   useEffect(() => { void loadSettings(); }, []);
 
-  const canRun = settings?.databaseState === "ready" && settings.studio.state === "ready";
+  const canRun = dbMode === "mysql" || (settings?.databaseState === "ready" && settings.studio.state === "ready");
+
+  function switchMode(next: "demo" | "mysql") {
+    setDbMode(next);
+    setError("");
+    setResultSets([]);
+    setRowsAffected([]);
+    setDurationMs(null);
+    if (next === "mysql" && query === sampleBatch) {
+      setQuery(sampleMysqlBatch);
+    } else if (next === "demo" && query === sampleMysqlBatch) {
+      setQuery(sampleBatch);
+    }
+  }
 
   async function executeBatch() {
     if (!canRun || running || !query.trim()) return;
@@ -47,6 +62,22 @@ export function TeachingSqlConsole() {
     setRowsAffected([]);
     setDurationMs(null);
     try {
+      if (dbMode === "mysql") {
+        const response = await fetch("/api/mysql/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sql: query }),
+          cache: "no-store",
+        });
+        const result = await response.json() as { error?: string; fields?: Array<{ name: string }>; rows?: Array<Record<string, unknown>>; affectedRows?: number; durationMs?: number };
+        if (!response.ok) throw new Error(result.error ?? "The MySQL query could not be run.");
+        const rows = Array.isArray(result.rows) ? result.rows : [];
+        const columns = result.fields?.map((f) => f.name) ?? (rows[0] ? Object.keys(rows[0]) : []);
+        setResultSets(rows.length || columns.length ? [{ columns, rowCount: rows.length, truncated: false, rows }] : []);
+        setRowsAffected(typeof result.affectedRows === "number" ? [result.affectedRows] : []);
+        setDurationMs(result.durationMs ?? null);
+        return;
+      }
       const response = await fetch("/api/sql-studio/execute", {
         method: "POST",
         headers: { "Content-Type": "text/plain; charset=utf-8" },
@@ -65,7 +96,9 @@ export function TeachingSqlConsole() {
     }
   }
 
-  const readiness = !settings
+  const readiness = dbMode === "mysql"
+    ? "Connected to MySQL DB mode. Queries execute live against the configured MySQL database."
+    : !settings
     ? "Checking the server-side training connection…"
     : settings.databaseState === "missing"
       ? "The tab is in fictional demo mode. No SQL Server is connected yet, so to execute SQL Queries go to the MySQL Lab. tab."
@@ -79,8 +112,14 @@ export function TeachingSqlConsole() {
 
   return <section className="panel teaching-console" aria-labelledby="teaching-sql-title">
     <div className="panel-header">
-      <div className="panel-title"><h2 id="teaching-sql-title"><TerminalSquare size={16} /> Teaching SQL console</h2><span className="mini-label">T-SQL · SERVER-SIDE</span></div>
-      <button className="button button-quiet" onClick={() => void loadSettings()}><RefreshCw size={13} />Refresh status</button>
+      <div className="panel-title"><h2 id="teaching-sql-title"><TerminalSquare size={16} /> Teaching SQL console</h2><span className="mini-label">{dbMode === "mysql" ? "MYSQL DB · LIVE" : "T-SQL · SERVER-SIDE"}</span></div>
+      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <div role="group" aria-label="Database mode" style={{ display: "inline-flex", border: "1px solid var(--line)", borderRadius: "6px", overflow: "hidden" }}>
+          <button type="button" className={`button ${dbMode === "demo" ? "button-primary" : "button-quiet"}`} style={{ borderRadius: 0 }} onClick={() => switchMode("demo")}>Fictional Demo</button>
+          <button type="button" className={`button ${dbMode === "mysql" ? "button-primary" : "button-quiet"}`} style={{ borderRadius: 0 }} onClick={() => switchMode("mysql")}><Database size={13} />MySQL DB</button>
+        </div>
+        <button className="button button-quiet" onClick={() => void loadSettings()}><RefreshCw size={13} />Refresh status</button>
+      </div>
     </div>
     <div className="teaching-console-body">
       <p className={`teaching-console-status ${canRun ? "ready" : ""}`} role="status">{readiness}</p>

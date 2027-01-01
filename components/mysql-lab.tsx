@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Database, Play, RotateCcw } from "lucide-react";
+import { Database, Play, Printer, RotateCcw } from "lucide-react";
 
 const SAMPLE_QUERIES = [
   {
@@ -82,6 +82,54 @@ export function MySqlLab() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function printReport() {
+    if (!result || result.columns.length === 0) return;
+    const esc = (v: unknown) =>
+      String(v ?? "NULL")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    const dateStr = new Date().toLocaleString();
+    const headerCells = result.columns.map((c) => `<th>${esc(c)}</th>`).join("");
+    const bodyRows = result.rows
+      .map(
+        (row) =>
+          `<tr>${result.columns
+            .map((c) => `<td>${row[c] === null || row[c] === undefined ? "NULL" : esc(row[c])}</td>`)
+            .join("")}</tr>`
+      )
+      .join("");
+    const win = window.open("", "_blank", "width=960,height=720");
+    if (!win) return;
+    win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>MySQL Lab — Query Result Report</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; padding: 24px; color: #111827; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .meta { font-size: 12px; color: #4b5563; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
+    th { background: #f3f4f6; font-weight: 600; }
+    tr:nth-child(even) td { background: #f9fafb; }
+  </style>
+</head>
+<body>
+  <h1>MySQL Lab — Query Result Report</h1>
+  <div class="meta">Date: ${esc(dateStr)} · ${result.rowCount} row(s) · ${result.durationMs} ms</div>
+  <table>
+    <thead><tr>${headerCells}</tr></thead>
+    <tbody>${bodyRows}</tbody>
+  </table>
+  <script>window.onload = () => { window.print(); };</script>
+</body>
+</html>`);
+    win.document.close();
   }
 
   return (
@@ -194,10 +242,17 @@ export function MySqlLab() {
 
           {result && (
             <div style={{ marginTop: "1rem" }}>
-              <div style={{ fontSize: "0.85rem", opacity: 0.8, marginBottom: "0.5rem" }}>
-                {result.columns.length > 0
-                  ? `${result.rowCount} row(s) returned in ${result.durationMs} ms`
-                  : `Query OK (${result.affectedRows ?? 0} row(s) affected) in ${result.durationMs} ms`}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.5rem" }}>
+                <div style={{ fontSize: "0.85rem", opacity: 0.8 }}>
+                  {result.columns.length > 0
+                    ? `${result.rowCount} row(s) returned in ${result.durationMs} ms`
+                    : `Query OK (${result.affectedRows ?? 0} row(s) affected) in ${result.durationMs} ms`}
+                </div>
+                {result.columns.length > 0 && (
+                  <button type="button" className="button button-quiet" onClick={printReport}>
+                    <Printer size={14} /> Print Report
+                  </button>
+                )}
               </div>
 
               {result.columns.length > 0 && (
