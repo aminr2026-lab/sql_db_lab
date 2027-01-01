@@ -24,7 +24,7 @@ export const sqlExercises: SqlExercise[] = [
     prompt: "List the first name, last name and job title of every ACTIVE employee in department 1, ordered by last name.",
     hint: "Filter on Status and DepartmentID, then ORDER BY LastName.",
     solution: `SELECT FirstName, LastName, JobTitle
-FROM dbo.Employee
+FROM Employee
 WHERE DepartmentID = 1
   AND Status = N'Active'
 ORDER BY LastName, FirstName;`,
@@ -33,7 +33,7 @@ ORDER BY LastName, FirstName;`,
     prompt: "Return the five best-paid employees (name and salary), highest first.",
     hint: "LIMIT 5 needs an ORDER BY to be meaningful. Add EmployeeID as a tie-breaker.",
     solution: `SELECT FirstName, LastName, Salary
-FROM dbo.Employee
+FROM Employee
 ORDER BY Salary DESC, EmployeeID
 LIMIT 5;`,
     expected: "Exactly 5 rows with salaries in descending order." },
@@ -41,7 +41,7 @@ LIMIT 5;`,
     prompt: "Find employees whose email ends with '@example.test' and whose last name starts with 'H'.",
     hint: "Use LIKE with % for the unknown part; combine both conditions with AND.",
     solution: `SELECT EmployeeID, FirstName, LastName, Email
-FROM dbo.Employee
+FROM Employee
 WHERE Email LIKE N'%@example.test'
   AND LastName LIKE N'H%'
 ORDER BY LastName, FirstName;`,
@@ -53,13 +53,13 @@ ORDER BY LastName, FirstName;`,
        AVG(Salary) AS AvgSalary,
        MIN(Salary) AS MinSalary,
        MAX(Salary) AS MaxSalary
-FROM dbo.Employee;`,
+FROM Employee;`,
     expected: "A single row with four columns." },
   { id: "ex-05", level: "Beginner", topic: "GROUP BY", title: "Employees per status",
     prompt: "Count the employees in each Status value, largest group first.",
     hint: "GROUP BY Status, then ORDER BY the count DESC.",
     solution: `SELECT Status, COUNT(*) AS Employees
-FROM dbo.Employee
+FROM Employee
 GROUP BY Status
 ORDER BY Employees DESC;`,
     expected: "One row per status (Active, On leave, Inactive), counts summing to the total headcount." },
@@ -67,18 +67,18 @@ ORDER BY Employees DESC;`,
     prompt: "List employees hired during calendar year 2023 using an index-friendly date range.",
     hint: "Use >= '2023-01-01' AND < '2024-01-01' instead of YEAR(HireDate) = 2023.",
     solution: `SELECT EmployeeID, FirstName, LastName, HireDate
-FROM dbo.Employee
+FROM Employee
 WHERE HireDate >= '2023-01-01'
   AND HireDate <  '2024-01-01'
 ORDER BY HireDate;`,
     expected: "Every HireDate falls inside 2023." },
   { id: "ex-07", level: "Beginner", topic: "INNER JOIN", title: "Employees with department names",
     prompt: "Show each employee's full name next to the NAME of their department (not the ID).",
-    hint: "Join dbo.Employee to dbo.Department on DepartmentID.",
+    hint: "Join Employee to Department on DepartmentID.",
     solution: `SELECT e.FirstName + N' ' + e.LastName AS FullName,
        d.DepartmentName
-FROM dbo.Employee AS e
-INNER JOIN dbo.Department AS d ON d.DepartmentID = e.DepartmentID
+FROM Employee AS e
+INNER JOIN Department AS d ON d.DepartmentID = e.DepartmentID
 ORDER BY d.DepartmentName, e.LastName;`,
     expected: "One row per employee; DepartmentName text instead of an ID." },
   { id: "ex-08", level: "Beginner", topic: "INSERT / UPDATE (safe)", title: "Preview before you change",
@@ -86,12 +86,12 @@ ORDER BY d.DepartmentName, e.LastName;`,
     hint: "Same WHERE for both statements. Finish with ROLLBACK TRANSACTION while practising.",
     solution: `-- 1) Preview
 SELECT EmployeeID, Salary, Salary * 1.03 AS NewSalary
-FROM dbo.Employee
+FROM Employee
 WHERE DepartmentID = 2 AND Status = N'On leave';
 
 -- 2) Change it, but undo it
 BEGIN TRANSACTION;
-UPDATE dbo.Employee
+UPDATE Employee
 SET Salary = ROUND(Salary * 1.03, 2),
     UpdatedAt = SYSUTCDATETIME()
 WHERE DepartmentID = 2 AND Status = N'On leave';
@@ -105,8 +105,8 @@ ROLLBACK TRANSACTION;`,
     solution: `SELECT d.DepartmentName,
        COUNT(*)      AS ActiveHeadcount,
        AVG(e.Salary) AS AvgSalary
-FROM dbo.Employee AS e
-INNER JOIN dbo.Department AS d ON d.DepartmentID = e.DepartmentID
+FROM Employee AS e
+INNER JOIN Department AS d ON d.DepartmentID = e.DepartmentID
 WHERE e.Status = N'Active'
 GROUP BY d.DepartmentName
 HAVING AVG(e.Salary) > 100000
@@ -116,23 +116,23 @@ ORDER BY AvgSalary DESC;`,
     prompt: "Find departments that currently have no employees at all.",
     hint: "LEFT JOIN from Department to Employee and keep rows where the Employee side is NULL.",
     solution: `SELECT d.DepartmentID, d.DepartmentName
-FROM dbo.Department AS d
-LEFT JOIN dbo.Employee AS e ON e.DepartmentID = d.DepartmentID
+FROM Department AS d
+LEFT JOIN Employee AS e ON e.DepartmentID = d.DepartmentID
 WHERE e.EmployeeID IS NULL;`,
     expected: "Possibly zero rows with the default data; add a department to test it." },
   { id: "ex-11", level: "Intermediate", topic: "Subquery", title: "Above-average earners",
     prompt: "Show employees paid more than the company-wide average salary.",
-    hint: "Put (SELECT AVG(Salary) FROM dbo.Employee) in the WHERE clause.",
+    hint: "Put (SELECT AVG(Salary) FROM Employee) in the WHERE clause.",
     solution: `SELECT EmployeeID, FirstName, LastName, Salary
-FROM dbo.Employee
-WHERE Salary > (SELECT AVG(Salary) FROM dbo.Employee)
+FROM Employee
+WHERE Salary > (SELECT AVG(Salary) FROM Employee)
 ORDER BY Salary DESC;`,
     expected: "Every Salary is greater than the average you get from SELECT AVG(Salary)." },
   { id: "ex-12", level: "Intermediate", topic: "CASE", title: "Salary bands",
     prompt: "Label each employee 'Band A' (>= 140000), 'Band B' (100000-139999) or 'Band C' (below 100000) and count how many are in each band.",
     hint: "Compute the band in a CASE expression, then GROUP BY it (use a subquery or CROSS APPLY to avoid repeating the CASE).",
     solution: `SELECT b.Band, COUNT(*) AS Employees
-FROM dbo.Employee AS e
+FROM Employee AS e
 CROSS APPLY (SELECT CASE WHEN e.Salary >= 140000 THEN N'Band A'
                          WHEN e.Salary >= 100000 THEN N'Band B'
                          ELSE N'Band C' END AS Band) AS b
@@ -145,19 +145,19 @@ ORDER BY b.Band;`,
     solution: `SELECT e.LastName + N', ' + e.FirstName AS EmployeeName,
        DATEDIFF(YEAR, e.HireDate, SYSUTCDATETIME())
          - CASE WHEN DATEADD(YEAR, DATEDIFF(YEAR, e.HireDate, SYSUTCDATETIME()), e.HireDate) > CAST(SYSUTCDATETIME() AS date) THEN 1 ELSE 0 END AS TenureYears
-FROM dbo.Employee AS e
+FROM Employee AS e
 WHERE e.Status = N'Active'
 ORDER BY e.HireDate;`,
     expected: "Names in 'Last, First' format, TenureYears decreasing down the list." },
   { id: "ex-14", level: "Intermediate", topic: "Many-to-many", title: "Who works on what",
     prompt: "List every project with the names of the employees assigned and their role, ordered by project then allocation.",
-    hint: "Join practice.EmployeeProject to both dbo.Employee and practice.Project.",
+    hint: "Join practice.EmployeeProject to both Employee and practice.Project.",
     solution: `SELECT p.ProjectName,
        e.FirstName + N' ' + e.LastName AS Employee,
        ep.ProjectRole,
        ep.AllocationPercent
 FROM practice.EmployeeProject AS ep
-INNER JOIN dbo.Employee     AS e ON e.EmployeeID = ep.EmployeeID
+INNER JOIN Employee     AS e ON e.EmployeeID = ep.EmployeeID
 INNER JOIN practice.Project AS p ON p.ProjectID  = ep.ProjectID
 ORDER BY p.ProjectName, ep.AllocationPercent DESC;`,
     expected: "One row per assignment; the same employee can appear under several projects.", needsPractice: true },
@@ -168,7 +168,7 @@ ORDER BY p.ProjectName, ep.AllocationPercent DESC;`,
        COUNT(*) AS Staff,
        CAST(SUM(e.Salary * ep.AllocationPercent / 100.0) AS decimal(14,2)) AS WeightedSalaryCost
 FROM practice.EmployeeProject AS ep
-INNER JOIN dbo.Employee     AS e ON e.EmployeeID = ep.EmployeeID
+INNER JOIN Employee     AS e ON e.EmployeeID = ep.EmployeeID
 INNER JOIN practice.Project AS p ON p.ProjectID  = ep.ProjectID
 GROUP BY p.ProjectName
 ORDER BY WeightedSalaryCost DESC;`,
@@ -177,7 +177,7 @@ ORDER BY WeightedSalaryCost DESC;`,
     prompt: "Find active employees who are not assigned to any project.",
     hint: "NOT EXISTS against practice.EmployeeProject (safer than NOT IN when NULLs are possible).",
     solution: `SELECT e.EmployeeID, e.FirstName, e.LastName
-FROM dbo.Employee AS e
+FROM Employee AS e
 WHERE e.Status = N'Active'
   AND NOT EXISTS (SELECT 1 FROM practice.EmployeeProject AS ep WHERE ep.EmployeeID = e.EmployeeID)
 ORDER BY e.LastName;`,
@@ -200,11 +200,11 @@ ORDER BY FullName;
 (
     SELECT e.DepartmentID, e.FirstName, e.LastName, e.Salary,
            DENSE_RANK() OVER (PARTITION BY e.DepartmentID ORDER BY e.Salary DESC) AS SalaryRank
-    FROM dbo.Employee AS e
+    FROM Employee AS e
 )
 SELECT d.DepartmentName, r.FirstName, r.LastName, r.Salary, r.SalaryRank
 FROM ranked AS r
-INNER JOIN dbo.Department AS d ON d.DepartmentID = r.DepartmentID
+INNER JOIN Department AS d ON d.DepartmentID = r.DepartmentID
 WHERE r.SalaryRank <= 2
 ORDER BY d.DepartmentName, r.SalaryRank;`,
     expected: "At most two rank levels per department (more rows if salaries tie)." },
@@ -213,7 +213,7 @@ ORDER BY d.DepartmentName, r.SalaryRank;`,
     hint: "SUM(Salary) OVER (ORDER BY HireDate, EmployeeID ROWS UNBOUNDED PRECEDING).",
     solution: `SELECT EmployeeID, HireDate, Salary,
        SUM(Salary) OVER (ORDER BY HireDate, EmployeeID ROWS UNBOUNDED PRECEDING) AS RunningPayroll
-FROM dbo.Employee
+FROM Employee
 ORDER BY HireDate, EmployeeID;`,
     expected: "RunningPayroll grows on every row; the last row equals total payroll." },
   { id: "ex-20", level: "Advanced", topic: "Recursive CTE", title: "Counting calendar months",
@@ -227,7 +227,7 @@ ORDER BY HireDate, EmployeeID;`,
 )
 SELECT m.MonthStart, COUNT(e.EmployeeID) AS Hires
 FROM months AS m
-LEFT JOIN dbo.Employee AS e
+LEFT JOIN Employee AS e
        ON e.HireDate >= m.MonthStart AND e.HireDate < DATEADD(MONTH, 1, m.MonthStart)
 GROUP BY m.MonthStart
 ORDER BY m.MonthStart
@@ -240,7 +240,7 @@ OPTION (MAXRECURSION 24);`,
        COUNT(*) AS Projects,
        SUM(ep.AllocationPercent) AS TotalAllocation
 FROM practice.EmployeeProject AS ep
-INNER JOIN dbo.Employee AS e ON e.EmployeeID = ep.EmployeeID
+INNER JOIN Employee AS e ON e.EmployeeID = ep.EmployeeID
 GROUP BY e.EmployeeID, e.FirstName, e.LastName
 HAVING SUM(ep.AllocationPercent) > 100
 ORDER BY TotalAllocation DESC;`,
@@ -287,7 +287,7 @@ END CATCH;`,
 UPDATE p
 SET Budget = ROUND(p.Budget * 1.05, 2)
 FROM practice.Project AS p
-INNER JOIN dbo.Department AS d ON d.DepartmentID = p.DepartmentID
+INNER JOIN Department AS d ON d.DepartmentID = p.DepartmentID
 WHERE d.DepartmentName = N'Engineering';
 
 SELECT LogID, ProjectID, OldBudget, NewBudget, ChangedAt
